@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contrail Route Planner (Prototype)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+  <style>
+    /* Simple page layout */
+    .route-label {color: black;          /* text color */font-weight: bold; font-size: 8px; background: white;     /* background box */ border: 1px solid #333; padding: 2px 4px; border-radius: 4px;}
+    body { margin: 0; font-family: system-ui, Arial, sans-serif; }
+    #topbar { padding: 8px 12px; background: #0f172a; color: white; }
+    #app { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - 44px); }
+    #controls { padding: 12px; overflow-y: auto; border-right: 1px solid #ddd; }
+    #map { height: 100%; width: 100%; }
+    .section { margin-bottom: 16px; }
+    .label { font-weight: 600; margin-bottom: 6px; }
+    .row { margin: 6px 0; display: flex; align-items: center; gap: 8px; }
+    input[type="number"], input[type="range"], select { width: 100%; }
+    .legend { margin-top: 8px; font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
+    .badge.green { background: #22c55e; color: #08330d; }
+    .badge.yellow { background: #fde047; color: #3b2f00; }
+    .badge.red { background: #ef4444; color: #3f0e0e; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 8px; margin-top: 8px; }
+    button { cursor: pointer; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <div id="topbar">Free Sky — Prototype</div>
+  <div id="app">
+    <div id="controls">
+      <div class="section">
+        <div class="label">Aircraft settings</div>
+        <div class="row">
+          <label style="width:120px;">Flight level (FL)</label>
+          <input type="number" id="fl" value="350" min="250" max="430" />
+        </div>
+        <div class="row">
+          <label style="width:120px;">Speed (knots)</label>
+          <input type="number" id="speed" value="450" min="300" max="550" />
+        </div>
+        <div class="row">
+          <label style="width:120px;">Fuel (kg/km)</label>
+          <input type="number" id="fuelRate" value="5" step="0.1" min="1" max="10" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="label">Contrail thresholds</div>
+        <div class="row">
+          <label style="width:160px;">Critical temp (°C)</label>
+          <input type="number" id="tcrit" value="-38" min="-60" max="-20" />
+        </div>
+        <div class="row">
+          <label style="width:160px;">RHi critical (%)</label>
+          <input type="number" id="rhcrit" value="100" min="60" max="130" />
+        </div>
+        <div class="legend">
+          Risk colors:
+          <span class="badge green">Low</span>
+          <span class="badge yellow">Medium</span>
+          <span class="badge red">High</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="label">Time controls</div>
+        <div class="row">
+          <label style="width:100px;">Minutes</label>
+          <input type="range" id="time" min="0" max="180" value="0" />
+        </div>
+        <div class="row" style="gap:12px;">
+          <button id="play">Play</button>
+          <button id="pause">Pause</button>
+          <button id="reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="label">Route weighting</div>
+        <div class="row">
+          <label style="width:140px;">Fuel vs climate (%)</label>
+          <input type="range" id="weight" min="0" max="100" value="50" />
+        </div>
+        <div class="legend">0 = all fuel, 100 = all climate</div>
+      </div>
+
+      <div class="section">
+        <div class="label">Layers</div>
+        <div class="row"><input type="checkbox" id="showWeather" checked /> <label>Show weather-like overlay</label></div>
+        <div class="row"><input type="checkbox" id="showContrail" checked /> <label>Show contrail risk overlay</label></div>
+        <div class="row"><input type="checkbox" id="showRoutes" checked /> <label>Show routes</label></div>
+      </div>
+
+      <div class="section">
+        <div class="label">Metrics</div>
+        <div id="metrics" class="card">
+          <div><strong>Fuel (kg):</strong> <span id="fuelNormal">—</span> | <span id="fuelFuel">—</span> | <span id="fuelClimate">—</span></div>
+          <div><strong>Contrail impact:</strong> <span id="impactNormal">—</span> | <span id="impactFuel">—</span> | <span id="impactClimate">—</span></div>
+          <div><strong>Objective J:</strong> <span id="jNormal">—</span> | <span id="jFuel">—</span> | <span id="jClimate">—</span></div>
+          <div><strong>Optimal route:</strong> <span id="optimalName">—</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="label">Notes</div>
+        <div class="card">
+          This is a demo with mocked weather and simplified contrail logic.
+        </div>
+      </div>
+    </div>
+
+    <div id="map"></div>
+  </div>
+
+  <!-- Leaflet JS -->
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+  <!-- Main script -->
+  <script src="app.js"></script>
+</body>
+</html>
